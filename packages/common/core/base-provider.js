@@ -4,24 +4,24 @@ const validProviders = require("./providers-list");
 const ncConfig = require(getConfigFilePath());
 
 function getConfigFilePath() {
-  const triables = process.cwd().split("\\").length;
-  const dirs = process.cwd().split("\\");
-  let configFilePath;
+  let directory = process.cwd();
 
-  for (let i = 0; i < triables; i++) {
-    configFilePath = path.join(dirs.join("\\"), ".nc.config.js");
+  while (true) {
+    const configFilePath = path.join(directory, ".nc.config.js");
     if (fs.existsSync(configFilePath)) {
       return configFilePath;
     }
-    dirs.splice(-1, 1);
-    configFilePath = null;
+
+    const parent = path.dirname(directory);
+    if (parent === directory) {
+      break;
+    }
+    directory = parent;
   }
 
-  if (!configFilePath) {
-    throw new Error(
-      "Provider config file not found. Please create a config file in project root."
-    );
-  }
+  throw new Error(
+    "Provider config file not found. Please create a config file in project root."
+  );
 }
 
 class Provider {
